@@ -128,19 +128,20 @@
 
     <!-- Tabel Transaksi -->
     <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-xs">
-        <table class="w-full text-left text-sm">
-            <thead class="bg-stone-50 text-xs text-stone-500 uppercase border-b border-stone-200">
-                <tr>
-                    <th class="px-6 py-3 font-semibold">Nomor Invoice</th>
-                    <th class="px-6 py-3 font-semibold">Waktu</th>
-                    <th class="px-6 py-3 font-semibold">Kasir</th>
-                    <th class="px-6 py-3 font-semibold">Metode</th>
-                    <th class="px-6 py-3 font-semibold text-center">Item</th>
-                    <th class="px-6 py-3 font-semibold text-right">Total</th>
-                    <th class="px-6 py-3 font-semibold text-right">Aksi</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-stone-100">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm min-w-[680px]">
+                <thead class="bg-stone-50 text-xs text-stone-500 uppercase border-b border-stone-200">
+                    <tr>
+                        <th class="px-6 py-3 font-semibold">Nomor Invoice</th>
+                        <th class="px-6 py-3 font-semibold">Waktu</th>
+                        <th class="px-6 py-3 font-semibold">Kasir</th>
+                        <th class="px-6 py-3 font-semibold">Metode</th>
+                        <th class="px-6 py-3 font-semibold text-center">Item</th>
+                        <th class="px-6 py-3 font-semibold text-right">Total</th>
+                        <th class="px-6 py-3 font-semibold text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-100">
                 @forelse ($transactions as $trx)
                     <tr class="hover:bg-stone-50/70 transition">
                         <td class="px-6 py-4 font-mono font-bold text-amber-700 text-xs">
@@ -189,6 +190,7 @@
                 @endforelse
             </tbody>
         </table>
+        </div>
     </div>
 
     @if ($transactions->hasPages())

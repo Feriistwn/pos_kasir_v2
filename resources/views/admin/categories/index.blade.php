@@ -20,16 +20,17 @@
     </div>
 
     <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-xs">
-        <table class="w-full text-left text-sm">
-            <thead class="bg-stone-50 text-xs text-stone-500 uppercase border-b border-stone-200">
-                <tr>
-                    <th class="px-6 py-3 font-semibold">Nama Kategori</th>
-                    <th class="px-6 py-3 font-semibold text-center">Jumlah Produk</th>
-                    <th class="px-6 py-3 font-semibold">Dibuat Pada</th>
-                    <th class="px-6 py-3 font-semibold text-right">Aksi</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-stone-100">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm min-w-[500px]">
+                <thead class="bg-stone-50 text-xs text-stone-500 uppercase border-b border-stone-200">
+                    <tr>
+                        <th class="px-6 py-3 font-semibold">Nama Kategori</th>
+                        <th class="px-6 py-3 font-semibold text-center">Jumlah Produk</th>
+                        <th class="px-6 py-3 font-semibold">Dibuat Pada</th>
+                        <th class="px-6 py-3 font-semibold text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-100">
                 @forelse ($categories as $cat)
                     <tr class="hover:bg-stone-50/70 transition">
                         <td class="px-6 py-4 font-semibold text-stone-800">
@@ -77,6 +78,7 @@
                 @endforelse
             </tbody>
         </table>
+        </div>
     </div>
 
     @if ($categories->hasPages())

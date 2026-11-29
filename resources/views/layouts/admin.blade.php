@@ -144,8 +144,13 @@
                     <h1 class="text-lg font-bold text-stone-800">@yield('page_title', 'Dashboard')</h1>
                 </div>
 
-                <div class="flex items-center space-x-4">
-                    <div class="text-xs text-stone-500 hidden sm:block">
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    <a href="{{ route('pos.index') }}"
+                       class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow-xs transition active:scale-95">
+                        <span>☕</span>
+                        <span>Kasir POS</span>
+                    </a>
+                    <div class="text-xs text-stone-500 hidden md:block">
                         {{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}
                     </div>
                 </div>

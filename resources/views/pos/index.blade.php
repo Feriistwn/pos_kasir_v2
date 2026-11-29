@@ -110,7 +110,7 @@
             </div>
 
             <!-- Products Grid Area -->
-            <div class="flex-1 overflow-y-auto p-4 sm:p-6">
+            <div class="flex-1 overflow-y-auto p-3 sm:p-6 pb-28 lg:pb-6">
                 <template x-if="filteredProducts.length === 0">
                     <div class="h-64 flex flex-col items-center justify-center text-stone-400 text-sm">
                         <span class="text-3xl mb-2">🔍</span>
@@ -118,36 +118,48 @@
                     </div>
                 </template>
 
-                <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4">
+                <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
                     <template x-for="p in filteredProducts" :key="p.id">
                         <div @click="addToCart(p)"
-                             :class="p.stok <= 0 ? 'opacity-50 cursor-not-allowed' : 'hover:border-amber-500 hover:shadow-md cursor-pointer active:scale-98'"
-                             class="bg-white rounded-2xl border border-stone-200 p-3 flex flex-col transition duration-150 select-none group">
+                             :class="p.stok <= 0 ? 'opacity-50 cursor-not-allowed' : 'hover:border-amber-500 hover:shadow-md cursor-pointer active:scale-95'"
+                             class="bg-white rounded-2xl border border-stone-200 p-2.5 sm:p-3 flex flex-col justify-between transition duration-150 select-none group relative">
+
+                            <!-- Badge Jumlah di Keranjang -->
+                            <span x-show="getItemQtyInCart(p.id) > 0"
+                                  x-cloak
+                                  class="absolute top-2 left-2 z-10 bg-amber-600 text-white text-[11px] font-black px-2 py-0.5 rounded-full shadow-md animate-pulse"
+                                  x-text="getItemQtyInCart(p.id) + 'x'">
+                            </span>
+
+                            <!-- Tag Stok -->
+                            <span class="absolute top-2 right-2 z-10 text-[10px] font-bold px-2 py-0.5 rounded-full shadow-xs"
+                                  :class="p.stok <= 0 ? 'bg-rose-600 text-white' : (p.stok <= 10 ? 'bg-amber-500 text-white' : 'bg-stone-900/70 text-white backdrop-blur-xs')"
+                                  x-text="p.stok <= 0 ? 'Habis' : 'Stok: ' + p.stok">
+                            </span>
+
                             <!-- Gambar -->
-                            <div class="relative w-full aspect-square rounded-xl bg-stone-100 overflow-hidden mb-3 border border-stone-100">
+                            <div class="relative w-full aspect-square rounded-xl bg-stone-100 overflow-hidden mb-2.5 sm:mb-3 border border-stone-100">
                                 <template x-if="p.image_url">
-                                    <img :src="p.image_url" :alt="p.nama" class="w-full h-full object-cover group-hover:scale-105 transition duration-200">
+                                    <img :src="p.image_url"
+                                         :alt="p.nama"
+                                         loading="lazy"
+                                         x-on:error="$el.style.display='none'; $el.parentElement.querySelector('.fallback-icon').style.display='flex'"
+                                         class="w-full h-full object-cover group-hover:scale-105 transition duration-200">
                                 </template>
-                                <template x-if="!p.image_url">
-                                    <div class="w-full h-full flex items-center justify-center text-3xl text-stone-300">
-                                        ☕
-                                    </div>
-                                </template>
-                                <!-- Tag Stok -->
-                                <span class="absolute top-2 right-2 text-[10px] font-bold px-2 py-0.5 rounded-full shadow-xs"
-                                      :class="p.stok <= 0 ? 'bg-rose-600 text-white' : (p.stok <= 10 ? 'bg-amber-500 text-white' : 'bg-stone-900/70 text-white backdrop-blur-xs')"
-                                      x-text="p.stok <= 0 ? 'Habis' : 'Stok: ' + p.stok">
-                                </span>
+                                <div class="fallback-icon w-full h-full flex items-center justify-center text-3xl text-stone-300"
+                                     :style="p.image_url ? 'display: none;' : 'display: flex;'">
+                                    ☕
+                                </div>
                             </div>
 
                             <!-- Info -->
                             <div class="flex-1 flex flex-col justify-between">
                                 <div>
-                                    <p class="text-[11px] text-stone-400 uppercase tracking-wider font-semibold" x-text="p.category_name"></p>
-                                    <h3 class="font-bold text-stone-800 text-sm line-clamp-2 leading-tight group-hover:text-amber-600 transition" x-text="p.nama"></h3>
+                                    <p class="text-[10px] sm:text-[11px] text-stone-400 uppercase tracking-wider font-semibold truncate" x-text="p.category_name"></p>
+                                    <h3 class="font-bold text-stone-800 text-xs sm:text-sm line-clamp-2 leading-tight group-hover:text-amber-600 transition" x-text="p.nama"></h3>
                                 </div>
                                 <div class="mt-2 pt-2 border-t border-stone-100 flex items-center justify-between">
-                                    <span class="text-sm font-extrabold text-stone-900" x-text="formatRupiah(p.harga)"></span>
+                                    <span class="text-xs sm:text-sm font-extrabold text-stone-900" x-text="formatRupiah(p.harga)"></span>
                                     <span class="w-6 h-6 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center text-xs font-bold group-hover:bg-amber-600 group-hover:text-white transition">
                                         +
                                     </span>
@@ -159,8 +171,8 @@
             </div>
         </div>
 
-        <!-- SISI KANAN: Keranjang & Pembayaran (w-full lg:w-96 xl:w-[420px]) -->
-        <div class="w-full lg:w-96 xl:w-[420px] bg-white flex flex-col border-t lg:border-t-0 shrink-0">
+        <!-- SISI KANAN: Keranjang Desktop (Tampil Permanen di Layar Besar lg:flex) -->
+        <div class="hidden lg:flex lg:w-96 xl:w-[420px] bg-white flex-col border-l border-stone-200 shrink-0">
             <!-- Header Keranjang -->
             <div class="p-4 border-b border-stone-200 flex items-center justify-between">
                 <div class="flex items-center space-x-2">
@@ -216,7 +228,7 @@
                 </template>
             </div>
 
-            <!-- Rangkuman & Pembayaran -->
+            <!-- Rangkuman & Pembayaran Desktop -->
             <div class="p-4 bg-stone-50 border-t border-stone-200 space-y-3 shrink-0">
                 <!-- Total -->
                 <div class="flex items-center justify-between text-base">
@@ -227,6 +239,145 @@
                 <!-- Tombol Buka Modal Bayar -->
                 <button type="button"
                         @click="openPaymentModal()"
+                        :disabled="cart.length === 0"
+                        class="w-full py-3.5 px-4 bg-amber-600 hover:bg-amber-500 disabled:bg-stone-300 disabled:cursor-not-allowed text-white font-bold text-sm rounded-xl shadow-md shadow-amber-600/30 transition cursor-pointer flex items-center justify-center space-x-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
+                    </svg>
+                    <span>Bayar Sekarang (F8)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FLOATING BAR MOBILE (Tampil di HP saat ada item di keranjang) -->
+    <div x-show="cart.length > 0"
+         x-cloak
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="transform translate-y-full opacity-0"
+         x-transition:enter-end="transform translate-y-0 opacity-100"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="transform translate-y-0 opacity-100"
+         x-transition:leave-end="transform translate-y-full opacity-0"
+         class="fixed bottom-0 inset-x-0 z-30 bg-stone-900/95 backdrop-blur-md text-white px-4 py-3 border-t border-stone-800 shadow-2xl flex items-center justify-between lg:hidden">
+        <div class="flex items-center space-x-3 cursor-pointer" @click="mobileCartOpen = true">
+            <div class="relative w-10 h-10 rounded-xl bg-amber-600 flex items-center justify-center font-bold text-white shadow-md shadow-amber-600/30">
+                🛒
+                <span class="absolute -top-1.5 -right-1.5 bg-rose-500 text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center ring-2 ring-stone-900"
+                      x-text="totalItemsCount()"></span>
+            </div>
+            <div>
+                <div class="text-[11px] text-stone-400 font-medium leading-none">Total Tagihan</div>
+                <div class="text-sm sm:text-base font-black text-amber-400 leading-tight mt-0.5" x-text="formatRupiah(totalBelanja())"></div>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-2">
+            <button type="button"
+                    @click="mobileCartOpen = true"
+                    class="px-3 py-2 bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold rounded-xl border border-stone-700 transition">
+                Keranjang
+            </button>
+            <button type="button"
+                    @click="openPaymentModal()"
+                    class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded-xl shadow-md shadow-amber-600/30 transition flex items-center space-x-1">
+                <span>Bayar</span>
+                <span>→</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- DRAWER / BOTTOM SHEET KERANJANG MOBILE -->
+    <div x-show="mobileCartOpen"
+         x-cloak
+         class="fixed inset-0 z-40 bg-stone-900/60 backdrop-blur-xs flex flex-col justify-end lg:hidden"
+         @click.self="mobileCartOpen = false"
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0">
+
+        <div class="bg-white rounded-t-3xl max-h-[85vh] flex flex-col shadow-2xl border-t border-stone-200"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="transform translate-y-full"
+             x-transition:enter-end="transform translate-y-0"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="transform translate-y-0"
+             x-transition:leave-end="transform translate-y-full">
+
+            <!-- Handle & Header Drawer -->
+            <div class="p-4 border-b border-stone-100 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <span class="text-lg">🛒</span>
+                    <h3 class="font-bold text-stone-800 text-base">Rincian Pesanan</h3>
+                    <span class="text-xs bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full" x-text="totalItemsCount() + ' item'"></span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button type="button"
+                            @click="clearCart()"
+                            x-show="cart.length > 0"
+                            class="text-xs font-semibold text-rose-500 px-2 py-1">
+                        Kosongkan
+                    </button>
+                    <button type="button"
+                            @click="mobileCartOpen = false"
+                            class="w-8 h-8 rounded-full bg-stone-100 text-stone-500 hover:text-stone-800 flex items-center justify-center font-bold text-sm">
+                        ✕
+                    </button>
+                </div>
+            </div>
+
+            <!-- List Item di Drawer Mobile -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-3 divide-y divide-stone-100">
+                <template x-if="cart.length === 0">
+                    <div class="py-12 text-center text-stone-400 text-sm">
+                        Keranjang masih kosong.
+                    </div>
+                </template>
+
+                <template x-for="item in cart" :key="item.id">
+                    <div class="pt-3 first:pt-0 flex items-center justify-between space-x-3">
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-bold text-stone-800 text-sm truncate" x-text="item.nama"></h4>
+                            <p class="text-xs text-stone-400" x-text="formatRupiah(item.harga) + ' × ' + item.kuantitas"></p>
+                            <p class="text-xs font-black text-amber-600" x-text="formatRupiah(item.harga * item.kuantitas)"></p>
+                        </div>
+
+                        <!-- Stepper Qty Mobile -->
+                        <div class="flex items-center space-x-1 bg-stone-100 rounded-xl p-1 border border-stone-200">
+                            <button type="button"
+                                    @click="decreaseQty(item)"
+                                    class="w-8 h-8 rounded-lg bg-white hover:bg-stone-200 text-stone-800 flex items-center justify-center text-sm font-bold shadow-2xs">
+                                -
+                            </button>
+                            <span class="w-8 text-center text-xs font-black text-stone-800" x-text="item.kuantitas"></span>
+                            <button type="button"
+                                    @click="increaseQty(item)"
+                                    class="w-8 h-8 rounded-lg bg-white hover:bg-stone-200 text-stone-800 flex items-center justify-center text-sm font-bold shadow-2xs">
+                                +
+                            </button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Footer Drawer Mobile -->
+            <div class="p-4 bg-stone-50 border-t border-stone-200 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-stone-500 uppercase tracking-wider">Total Pembayaran</span>
+                    <span class="text-xl font-black text-stone-900" x-text="formatRupiah(totalBelanja())"></span>
+                </div>
+                <button type="button"
+                        @click="openPaymentModal()"
+                        :disabled="cart.length === 0"
+                        class="w-full py-3.5 px-4 bg-amber-600 hover:bg-amber-500 disabled:bg-stone-300 text-white font-bold text-sm rounded-2xl shadow-lg shadow-amber-600/30 transition">
+                    Lanjut ke Pembayaran →
+                </button>
+            </div>
+        </div>
+    </div>
                         :disabled="cart.length === 0"
                         class="w-full py-3.5 px-4 bg-amber-600 hover:bg-amber-500 disabled:bg-stone-300 disabled:cursor-not-allowed text-white font-bold text-sm rounded-xl shadow-md shadow-amber-600/30 transition cursor-pointer flex items-center justify-center space-x-2">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -393,6 +544,7 @@
                 cart: [],
                 search: '',
                 selectedCategory: null,
+                mobileCartOpen: false,
 
                 // Modal state
                 showPaymentModal: false,
@@ -402,6 +554,11 @@
                 errorMessage: '',
                 processing: false,
                 completedTransaction: null,
+
+                getItemQtyInCart(productId) {
+                    const found = this.cart.find(c => c.id === productId);
+                    return found ? found.kuantitas : 0;
+                },
 
                 initData() {
                     // Hotkey F8 untuk bayar
@@ -480,6 +637,7 @@
                 },
 
                 openPaymentModal() {
+                    this.mobileCartOpen = false;
                     this.errorMessage = '';
                     this.cashReceived = this.totalBelanja();
                     this.showPaymentModal = true;

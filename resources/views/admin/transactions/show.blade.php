@@ -59,8 +59,9 @@
 
         <!-- Tabel Item -->
         <div class="border border-stone-100 rounded-xl overflow-hidden">
-            <table class="w-full text-left text-xs">
-                <thead class="bg-stone-50 uppercase text-stone-400 font-semibold border-b border-stone-100">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs min-w-[500px]">
+                    <thead class="bg-stone-50 uppercase text-stone-400 font-semibold border-b border-stone-100">
                     <tr>
                         <th class="px-4 py-3">Nama Menu</th>
                         <th class="px-4 py-3 text-right">Harga Satuan</th>
@@ -103,6 +104,7 @@
                     </tr>
                 </tfoot>
             </table>
+            </div>
         </div>
     </div>
 </div>
