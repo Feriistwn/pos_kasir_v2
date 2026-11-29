@@ -136,12 +136,83 @@ Aplikasi sekarang dapat diakses melalui browser di: **`http://127.0.0.1:8000`**
 
 ## 🔐 Akun Pengujian Bawaan (Default Credentials)
 
-Database seeder telah menyiapkan 2 akun siap pakai:
-
 | Peran (Role) | Alamat Email | Kata Sandi | Halaman Utama Setelah Login |
 | :--- | :--- | :--- | :--- |
 | **Admin** | `admin@pos.com` | `password` | Dashboard Admin (`/`) |
 | **Kasir** | `kasir@pos.com` | `password` | Layar Kasir POS (`/pos`) |
+
+---
+
+## 🔒 Keamanan Sesi Kasir & Admin
+- **Sesi Otomatis Berakhir Saat Browser Ditutup**: Konfigurasi `SESSION_EXPIRE_ON_CLOSE=true` di `.env` dan `config/session.php` memastikan cookie sesi tidak disimpan permanen oleh browser.
+- **Tanpa Persistent Token**: Checkbox *Remember Me* ditiadakan demi mencegah akun kasir/admin tetap terbuka di komputer kasir bersama saat peramban ditutup.
+
+---
+
+## 🌐 Panduan Deployment VPS & Solusi Gambar Produk Tidak Muncul
+
+Jika setelah deploy ke VPS Ubuntu/Debian foto produk yang di-upload tidak muncul (404 Not Found atau 403 Forbidden), jalankan langkah verifikasi dan perbaikan berikut di terminal VPS Anda:
+
+### 1. Hubungkan Ulang Symlink Storage
+Folder `public/storage` diabaikan oleh git. Jika symlink belum ada atau rusak di VPS:
+```bash
+cd /var/www/pos_kopi
+# Hapus symlink lama jika ada yang rusak
+rm -rf public/storage
+# Buat symlink baru
+php artisan storage:link
+```
+
+### 2. Atur Kepemilikan & Izin Direktori (Permission)
+Web server (Nginx/Apache & PHP-FPM) biasanya berjalan dengan user `www-data`. Berikan hak kepemilikan agar berkas upload dapat ditulis dan dibaca:
+```bash
+sudo chown -R www-data:www-data /var/www/pos_kopi/storage /var/www/pos_kopi/bootstrap/cache /var/www/pos_kopi/public/storage
+sudo chmod -R 775 /var/www/pos_kopi/storage /var/www/pos_kopi/bootstrap/cache
+```
+
+### 3. Sesuaikan `APP_URL` di File `.env` VPS
+Pastikan `APP_URL` mengarah ke domain atau IP VPS Anda yang sebenarnya (termasuk protokol `http://` atau `https://`):
+```ini
+APP_URL=https://kasir.domainanda.com
+SESSION_EXPIRE_ON_CLOSE=true
+FILESYSTEM_DISK=public
+```
+Setelah mengubah `.env`, bersihkan cache konfigurasi Laravel:
+```bash
+php artisan config:clear
+php artisan route:clear
+php artisan view:clear
+```
+
+### 4. Konfigurasi Nginx Web Server
+Pastikan `root` Nginx mengarah ke folder **`public`** project:
+```nginx
+server {
+    listen 80;
+    server_name kasir.domainanda.com;
+    root /var/www/pos_kopi/public;
+
+    index index.php index.html;
+    client_max_body_size 10M;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/var/run/php/php8.3-fpm.sock;
+    }
+
+    location ~ /\.ht {
+        deny all;
+    }
+}
+```
+Muat ulang Nginx setelah konfigurasi disimpan:
+```bash
+sudo nginx -t && sudo systemctl reload nginx
+```
 
 ---
 

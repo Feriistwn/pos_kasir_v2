@@ -40,4 +40,19 @@ class LoginFlowTest extends TestCase
         $response->assertSessionHasErrors('email');
         $this->assertGuest();
     }
+
+    public function test_session_cookie_expires_on_browser_close_and_no_remember_token(): void
+    {
+        $this->assertTrue(config('session.expire_on_close'));
+
+        $response = $this->post('/login', [
+            'email' => 'admin@pos.com',
+            'password' => 'password',
+            'remember' => 'on',
+        ]);
+
+        $response->assertRedirect('/');
+        // Pastikan tidak ada cookie remember_web yang diterbitkan
+        $response->assertCookieMissing(\Illuminate\Support\Facades\Auth::getRecallerName());
+    }
 }

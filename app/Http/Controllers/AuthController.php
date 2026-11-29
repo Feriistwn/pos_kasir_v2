@@ -31,9 +31,8 @@ class AuthController extends Controller
             'password.required' => 'Kata sandi wajib diisi.',
         ]);
 
-        $remember = $request->boolean('remember');
-
-        if (Auth::attempt($credentials, $remember)) {
+        // Sistem POS mewajibkan sesi berakhir saat browser ditutup
+        if (Auth::attempt($credentials, false)) {
             $request->session()->regenerate();
 
             $intended = $request->session()->pull('url.intended');

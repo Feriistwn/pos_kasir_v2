@@ -69,13 +69,6 @@
                            class="w-full px-4 py-2.5 bg-stone-900 border border-stone-700 rounded-xl text-white placeholder-stone-500 focus:outline-hidden focus:border-amber-500 focus:ring-1 focus:ring-amber-500 text-sm transition">
                 </div>
 
-                <div class="flex items-center justify-between text-sm pt-1">
-                    <label class="flex items-center space-x-2 cursor-pointer text-stone-300">
-                        <input type="checkbox" name="remember" class="w-4 h-4 rounded-sm bg-stone-900 border-stone-700 text-amber-600 focus:ring-amber-500">
-                        <span class="text-xs">Ingat saya</span>
-                    </label>
-                </div>
-
                 <button type="submit"
                         class="w-full mt-2 py-3 px-4 bg-amber-600 hover:bg-amber-500 text-white font-semibold text-sm rounded-xl shadow-md shadow-amber-600/30 transition duration-150">
                     Masuk Sekarang
