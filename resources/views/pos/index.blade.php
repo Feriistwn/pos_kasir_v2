@@ -14,7 +14,7 @@
     </style>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-stone-100 text-stone-800 antialiased h-dvh flex flex-col overflow-hidden"
+<body class="bg-stone-100 text-stone-800 antialiased h-screen h-dvh flex flex-col overflow-hidden"
       x-data="posApp()"
       x-init="initData()">
 
@@ -71,10 +71,10 @@
     </header>
 
     <!-- Main Workspace (Grid 2 Kolom) -->
-    <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+    <div class="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
 
         <!-- SISI KIRI: Katalog & Produk (Flex-1) -->
-        <div class="flex-1 flex flex-col bg-stone-100 overflow-hidden border-r border-stone-200">
+        <div class="flex-1 min-h-0 flex flex-col bg-stone-100 overflow-hidden border-r border-stone-200">
             <!-- Filter Bar -->
             <div class="p-4 bg-white border-b border-stone-200 space-y-3 shrink-0">
                 <!-- Search Box -->
@@ -110,7 +110,7 @@
             </div>
 
             <!-- Products Grid Area -->
-            <div class="flex-1 overflow-y-auto p-3 sm:p-6 pb-28 lg:pb-6">
+            <div class="flex-1 overflow-y-auto p-3 sm:p-6 pb-28 md:pb-6">
                 <template x-if="filteredProducts.length === 0">
                     <div class="h-64 flex flex-col items-center justify-center text-stone-400 text-sm">
                         <span class="text-3xl mb-2">🔍</span>
@@ -171,8 +171,8 @@
             </div>
         </div>
 
-        <!-- SISI KANAN: Keranjang Desktop (Tampil Permanen di Layar Besar lg:flex) -->
-        <div class="hidden lg:flex lg:w-96 xl:w-[420px] bg-white flex-col border-l border-stone-200 shrink-0">
+        <!-- SISI KANAN: Keranjang Desktop (Tampil Permanen di Layar Besar md:flex) -->
+        <div class="hidden md:flex md:w-80 lg:w-96 xl:w-[420px] min-h-0 overflow-hidden bg-white flex-col border-l border-stone-200 shrink-0">
             <!-- Header Keranjang -->
             <div class="p-4 border-b border-stone-200 flex items-center justify-between">
                 <div class="flex items-center space-x-2">
@@ -191,7 +191,7 @@
             </div>
 
             <!-- Daftar Item Keranjang -->
-            <div class="flex-1 overflow-y-auto p-4 space-y-3 divide-y divide-stone-100">
+            <div class="flex-1 min-h-0 overflow-y-auto p-4 space-y-3 divide-y divide-stone-100">
                 <template x-if="cart.length === 0">
                     <div class="h-64 flex flex-col items-center justify-center text-stone-400 text-sm">
                         <svg class="w-12 h-12 text-stone-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -259,7 +259,7 @@
          x-transition:leave="transition ease-in duration-150"
          x-transition:leave-start="transform translate-y-0 opacity-100"
          x-transition:leave-end="transform translate-y-full opacity-0"
-         class="fixed bottom-0 inset-x-0 z-30 bg-stone-900/95 backdrop-blur-md text-white px-4 py-3 border-t border-stone-800 shadow-2xl flex items-center justify-between lg:hidden">
+         class="fixed bottom-0 inset-x-0 z-30 bg-stone-900/95 backdrop-blur-md text-white px-4 py-3 border-t border-stone-800 shadow-2xl flex items-center justify-between md:hidden">
         <div class="flex items-center space-x-3 cursor-pointer" @click="mobileCartOpen = true">
             <div class="relative w-10 h-10 rounded-xl bg-amber-600 flex items-center justify-center font-bold text-white shadow-md shadow-amber-600/30">
                 🛒
@@ -290,7 +290,7 @@
     <!-- DRAWER / BOTTOM SHEET KERANJANG MOBILE -->
     <div x-show="mobileCartOpen"
          x-cloak
-         class="fixed inset-0 z-40 bg-stone-900/60 backdrop-blur-xs flex flex-col justify-end lg:hidden"
+         class="fixed inset-0 z-40 bg-stone-900/60 backdrop-blur-xs flex flex-col justify-end md:hidden"
          @click.self="mobileCartOpen = false"
          x-transition:enter="transition ease-out duration-200"
          x-transition:enter-start="opacity-0"
@@ -384,7 +384,7 @@
          x-cloak
          class="fixed inset-0 z-50 overflow-y-auto bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div @click.away="if (!processing) showPaymentModal = false"
-             class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-5 border border-stone-200">
+             class="bg-white rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto my-auto p-6 sm:p-8 shadow-2xl space-y-5 border border-stone-200">
 
             <div class="flex items-center justify-between border-b border-stone-100 pb-4">
                 <div>
