@@ -14,7 +14,7 @@
     </style>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-stone-100 text-stone-800 antialiased h-screen flex flex-col overflow-hidden"
+<body class="bg-stone-100 text-stone-800 antialiased h-dvh flex flex-col overflow-hidden"
       x-data="posApp()"
       x-init="initData()">
 
@@ -378,16 +378,6 @@
             </div>
         </div>
     </div>
-                        :disabled="cart.length === 0"
-                        class="w-full py-3.5 px-4 bg-amber-600 hover:bg-amber-500 disabled:bg-stone-300 disabled:cursor-not-allowed text-white font-bold text-sm rounded-xl shadow-md shadow-amber-600/30 transition cursor-pointer flex items-center justify-center space-x-2">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
-                    </svg>
-                    <span>Bayar Sekarang (F8)</span>
-                </button>
-            </div>
-        </div>
-    </div>
 
     <!-- MODAL PEMBAYARAN -->
     <div x-show="showPaymentModal"
@@ -616,11 +606,15 @@
                     if (item.kuantitas <= 0) {
                         this.cart = this.cart.filter(c => c.id !== item.id);
                     }
+                    if (this.cart.length === 0) {
+                        this.mobileCartOpen = false;
+                    }
                 },
 
                 clearCart() {
                     if (confirm('Kosongkan semua item di keranjang?')) {
                         this.cart = [];
+                        this.mobileCartOpen = false;
                     }
                 },
 

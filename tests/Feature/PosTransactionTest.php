@@ -17,6 +17,10 @@ class PosTransactionTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('KopiPOS');
         $response->assertSee('KASIR');
+
+        $html = $response->getContent();
+        $this->assertEquals(1, substr_count($html, 'Bayar Sekarang (F8)'));
+        $this->assertDoesNotMatchRegularExpression('/<\/div>\s*:disabled="cart\.length === 0"/', $html);
     }
 
     public function test_kasir_can_checkout_cash_transaction_and_reduce_stock(): void
