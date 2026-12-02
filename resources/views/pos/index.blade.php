@@ -33,13 +33,24 @@
             </div>
         </div>
 
-        <div class="flex items-center space-x-3">
+        <div class="flex items-center space-x-2 sm:space-x-3">
+            <button type="button"
+                    @click="openTableOrdersModal()"
+                    class="relative inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold border border-stone-700 transition cursor-pointer">
+                <span>🪑</span>
+                <span class="hidden sm:inline">Pesanan Meja</span>
+                <span x-show="tableOrders.length > 0"
+                      x-cloak
+                      class="px-1.5 py-0.5 rounded-full bg-amber-500 text-stone-950 text-[10px] font-black leading-none animate-pulse"
+                      x-text="tableOrders.length"></span>
+            </button>
+
             <a href="{{ route('transactions.index') }}"
                class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold border border-stone-700 transition">
                 <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                 </svg>
-                <span>Riwayat Transaksi</span>
+                <span class="hidden md:inline">Riwayat Transaksi</span>
             </a>
 
             @if (Auth::user()->role === 'admin')
@@ -526,6 +537,205 @@
         </div>
     </div>
 
+    <!-- MODAL ANTREAN PESANAN MEJA (QR) -->
+    <div x-show="showTableOrdersModal"
+         x-cloak
+         class="fixed inset-0 z-50 overflow-y-auto bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div @click.away="showTableOrdersModal = false"
+             class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col my-auto shadow-2xl border border-stone-200 overflow-hidden">
+            <div class="p-5 sm:p-6 border-b border-stone-200 flex items-center justify-between bg-stone-50 shrink-0">
+                <div>
+                    <h3 class="text-lg font-bold text-stone-900 flex items-center space-x-2">
+                        <span>🪑</span>
+                        <span>Pesanan Meja (QR Self-Order)</span>
+                    </h3>
+                    <p class="text-xs text-stone-500">Daftar pesanan masuk dari barcode meja yang belum dibayar / diproses</p>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button type="button"
+                            @click="fetchTableOrders()"
+                            class="px-3 py-1.5 rounded-lg bg-white hover:bg-stone-100 border border-stone-200 text-xs font-semibold text-stone-700 cursor-pointer transition">
+                        ↻ Refresh
+                    </button>
+                    <button type="button"
+                            @click="showTableOrdersModal = false"
+                            class="w-8 h-8 rounded-full bg-stone-200 text-stone-600 hover:text-stone-900 flex items-center justify-center font-bold text-sm cursor-pointer">
+                        ✕
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex-1 min-h-0 overflow-y-auto p-5 sm:p-6 space-y-4">
+                <template x-if="tableOrders.length === 0">
+                    <div class="py-12 text-center text-stone-400 text-sm">
+                        <div class="text-3xl mb-2">🪑</div>
+                        <p class="font-medium text-stone-500">Belum ada pesanan meja yang aktif.</p>
+                        <p class="text-xs mt-1">Pesanan baru dari scan QR meja akan muncul otomatis di sini.</p>
+                    </div>
+                </template>
+
+                <template x-for="order in tableOrders" :key="order.id">
+                    <div class="rounded-2xl border border-stone-200 bg-white p-4 space-y-3 shadow-2xs">
+                        <div class="flex flex-wrap items-start justify-between gap-2 border-b border-stone-100 pb-3">
+                            <div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="px-2.5 py-0.5 rounded-lg bg-stone-900 text-white text-xs font-black" x-text="'Meja ' + order.nomor_meja"></span>
+                                    <span class="font-bold text-stone-900 text-sm" x-text="order.nama_pelanggan"></span>
+                                </div>
+                                <div class="text-[11px] text-stone-400 font-mono mt-1" x-text="order.nomor_invoice + ' • ' + order.created_at_time + ' (' + order.created_at_human + ')'"></div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase"
+                                      :class="order.metode_pembayaran === 'qris' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'"
+                                      x-text="order.metode_pembayaran === 'qris' ? 'QRIS Midtrans' : 'Tunai'"></span>
+                                <span x-show="order.payment_status === 'paid'"
+                                      class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-600 text-white">
+                                    ✓ Lunas
+                                </span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase"
+                                      :class="order.status === 'diproses' ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-amber-50 text-amber-700 border border-amber-200'"
+                                      x-text="order.status === 'diproses' ? 'Diproses' : 'Menunggu Bayar'"></span>
+                            </div>
+                        </div>
+
+                        <template x-if="order.catatan">
+                            <div class="text-xs bg-amber-50/70 border border-amber-200 text-amber-900 rounded-xl px-3 py-2">
+                                <span class="font-bold">Catatan:</span> <span x-text="order.catatan"></span>
+                            </div>
+                        </template>
+
+                        <div class="space-y-1.5 text-xs">
+                            <template x-for="(item, idx) in order.items" :key="idx">
+                                <div class="flex items-center justify-between text-stone-700">
+                                    <span><strong x-text="item.kuantitas + '×'"></strong> <span x-text="item.nama_produk"></span></span>
+                                    <span class="font-semibold" x-text="formatRupiah(item.subtotal)"></span>
+                                </div>
+                            </template>
+                        </div>
+
+                        <div class="pt-3 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <div class="text-[10px] text-stone-400 uppercase font-bold">Total Tagihan</div>
+                                <div class="text-base font-black text-stone-900" x-text="formatRupiah(order.total_harga)"></div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button"
+                                        x-show="order.status === 'menunggu_pembayaran'"
+                                        @click="markOrderProcessing(order)"
+                                        :disabled="processing"
+                                        class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold cursor-pointer transition">
+                                    Proses
+                                </button>
+                                <button type="button"
+                                        @click="cancelTableOrder(order)"
+                                        :disabled="processing"
+                                        class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer transition">
+                                    Batalkan
+                                </button>
+                                <button type="button"
+                                        x-show="order.payment_status !== 'paid'"
+                                        @click="openTableOrderPayModal(order)"
+                                        :disabled="processing"
+                                        class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-xs cursor-pointer transition">
+                                    Konfirmasi Bayar
+                                </button>
+                                <button type="button"
+                                        x-show="order.payment_status === 'paid'"
+                                        @click="completePrepaidTableOrder(order)"
+                                        :disabled="processing"
+                                        class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-xs cursor-pointer transition">
+                                    Selesaikan & Cetak Struk
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI BAYAR PESANAN MEJA -->
+    <div x-show="showTablePayModal"
+         x-cloak
+         class="fixed inset-0 z-50 overflow-y-auto bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div @click.away="if (!processing) showTablePayModal = false"
+             class="bg-white rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto my-auto p-6 sm:p-8 shadow-2xl space-y-5 border border-stone-200">
+            <div class="flex items-center justify-between border-b border-stone-100 pb-4">
+                <div>
+                    <h3 class="text-lg font-bold text-stone-900">Konfirmasi Bayar Meja <span x-text="selectedTableOrder?.nomor_meja"></span></h3>
+                    <p class="text-xs text-stone-500" x-text="(selectedTableOrder?.nama_pelanggan || '') + ' • ' + (selectedTableOrder?.nomor_invoice || '')"></p>
+                </div>
+                <button @click="showTablePayModal = false" :disabled="processing" class="text-stone-400 hover:text-stone-600 text-sm font-bold">✕</button>
+            </div>
+
+            <template x-if="tablePayError">
+                <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold" x-text="tablePayError"></div>
+            </template>
+
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center">
+                <div class="text-xs uppercase tracking-wider text-amber-700 font-bold">Total Tagihan</div>
+                <div class="text-3xl font-black text-amber-900 mt-1" x-text="formatRupiah(selectedTableOrder?.total_harga || 0)"></div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-2">Metode Pembayaran</label>
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button"
+                            @click="tablePayMethod = 'tunai'"
+                            :class="tablePayMethod === 'tunai' ? 'border-amber-600 bg-amber-50/50 text-amber-900 ring-2 ring-amber-500/20' : 'border-stone-200 text-stone-700 hover:bg-stone-50'"
+                            class="p-3 border rounded-2xl flex flex-col items-center justify-center space-y-1 font-bold text-sm transition cursor-pointer">
+                        <span class="text-xl">💵</span>
+                        <span>Tunai</span>
+                    </button>
+                    <button type="button"
+                            @click="tablePayMethod = 'qris'"
+                            :class="tablePayMethod === 'qris' ? 'border-amber-600 bg-amber-50/50 text-amber-900 ring-2 ring-amber-500/20' : 'border-stone-200 text-stone-700 hover:bg-stone-50'"
+                            class="p-3 border rounded-2xl flex flex-col items-center justify-center space-y-1 font-bold text-sm transition cursor-pointer">
+                        <span class="text-xl">📱</span>
+                        <span>QRIS</span>
+                    </button>
+                </div>
+            </div>
+
+            <template x-if="tablePayMethod === 'tunai'">
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-2">Uang Diterima (Rp)</label>
+                        <input type="number"
+                               x-model.number="tablePayCash"
+                               step="1000"
+                               class="w-full px-4 py-3 text-lg font-bold rounded-xl border border-stone-300 text-stone-900 focus:outline-hidden focus:border-amber-500 focus:ring-1 focus:ring-amber-500">
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" @click="tablePayCash = selectedTableOrder?.total_harga || 0" class="py-1.5 px-2 bg-stone-100 hover:bg-stone-200 rounded-lg text-xs font-bold text-stone-700">Uang Pas</button>
+                        <button type="button" @click="tablePayCash = 50000" class="py-1.5 px-2 bg-stone-100 hover:bg-stone-200 rounded-lg text-xs font-bold text-stone-700">50.000</button>
+                        <button type="button" @click="tablePayCash = 100000" class="py-1.5 px-2 bg-stone-100 hover:bg-stone-200 rounded-lg text-xs font-bold text-stone-700">100.000</button>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-stone-100 flex items-center justify-between text-sm">
+                        <span class="font-semibold text-stone-600">Kembalian:</span>
+                        <span class="font-black"
+                              :class="(tablePayCash - (selectedTableOrder?.total_harga || 0)) < 0 ? 'text-rose-600' : 'text-emerald-600'"
+                              x-text="(tablePayCash - (selectedTableOrder?.total_harga || 0)) < 0 ? 'Uang kurang ' + formatRupiah(Math.abs(tablePayCash - (selectedTableOrder?.total_harga || 0))) : formatRupiah(tablePayCash - (selectedTableOrder?.total_harga || 0))">
+                        </span>
+                    </div>
+                </div>
+            </template>
+
+            <div class="pt-2">
+                <button type="button"
+                        @click="submitTableOrderPayment()"
+                        :disabled="processing || (tablePayMethod === 'tunai' && tablePayCash < (selectedTableOrder?.total_harga || 0))"
+                        class="w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-500 disabled:bg-stone-300 disabled:cursor-not-allowed text-white font-bold text-sm rounded-xl shadow-md shadow-emerald-600/30 transition cursor-pointer">
+                    <span x-show="!processing">Selesaikan Pembayaran</span>
+                    <span x-show="processing">Memproses...</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Alpine State Machine Logic -->
     <script>
         function posApp() {
@@ -545,12 +755,24 @@
                 processing: false,
                 completedTransaction: null,
 
+                // Pesanan Meja (QR)
+                tableOrders: [],
+                showTableOrdersModal: false,
+                showTablePayModal: false,
+                selectedTableOrder: null,
+                tablePayMethod: 'tunai',
+                tablePayCash: 0,
+                tablePayError: '',
+
                 getItemQtyInCart(productId) {
                     const found = this.cart.find(c => c.id === productId);
                     return found ? found.kuantitas : 0;
                 },
 
                 initData() {
+                    this.fetchTableOrders();
+                    setInterval(() => this.fetchTableOrders(), 8000);
+
                     // Hotkey F8 untuk bayar
                     window.addEventListener('keydown', (e) => {
                         if (e.key === 'F8') {
@@ -558,6 +780,149 @@
                             if (this.cart.length > 0) this.openPaymentModal();
                         }
                     });
+                },
+
+                async fetchTableOrders() {
+                    try {
+                        const res = await fetch("{{ route('pos.table-orders') }}", {
+                            headers: { 'Accept': 'application/json' }
+                        });
+                        if (!res.ok) return;
+                        const data = await res.json();
+                        if (data.sukses && Array.isArray(data.orders)) {
+                            this.tableOrders = data.orders;
+                        }
+                    } catch (e) {}
+                },
+
+                openTableOrdersModal() {
+                    this.fetchTableOrders();
+                    this.showTableOrdersModal = true;
+                },
+
+                async markOrderProcessing(order) {
+                    this.processing = true;
+                    try {
+                        const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+                        const res = await fetch(`/pos/pesanan-meja/${order.id}/proses`, {
+                            method: 'POST',
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': token
+                            }
+                        });
+                        const data = await res.json();
+                        if (!res.ok) throw new Error(data.pesan || 'Gagal memperbarui status pesanan.');
+                        await this.fetchTableOrders();
+                    } catch (err) {
+                        alert(err.message);
+                    } finally {
+                        this.processing = false;
+                    }
+                },
+
+                openTableOrderPayModal(order) {
+                    this.selectedTableOrder = order;
+                    this.tablePayMethod = order.metode_pembayaran || 'tunai';
+                    this.tablePayCash = order.total_harga || 0;
+                    this.tablePayError = '';
+                    this.showTablePayModal = true;
+                },
+
+                async completePrepaidTableOrder(order) {
+                    this.processing = true;
+                    try {
+                        const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+                        const res = await fetch(`/pos/pesanan-meja/${order.id}/konfirmasi`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': token
+                            },
+                            body: JSON.stringify({
+                                metode_pembayaran: order.metode_pembayaran || 'qris',
+                                uang_diterima: order.total_harga
+                            })
+                        });
+                        const data = await res.json();
+                        if (!res.ok) throw new Error(data.pesan || 'Gagal menyelesaikan pesanan.');
+
+                        this.completedTransaction = data.data;
+                        this.showTableOrdersModal = false;
+                        this.showSuccessModal = true;
+                        await this.fetchTableOrders();
+                    } catch (err) {
+                        alert(err.message);
+                    } finally {
+                        this.processing = false;
+                    }
+                },
+
+                async submitTableOrderPayment() {
+                    if (!this.selectedTableOrder) return;
+                    this.tablePayError = '';
+                    this.processing = true;
+
+                    try {
+                        const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+                        const res = await fetch(`/pos/pesanan-meja/${this.selectedTableOrder.id}/konfirmasi`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': token
+                            },
+                            body: JSON.stringify({
+                                metode_pembayaran: this.tablePayMethod,
+                                uang_diterima: this.tablePayMethod === 'tunai' ? this.tablePayCash : this.selectedTableOrder.total_harga
+                            })
+                        });
+                        const data = await res.json();
+                        if (!res.ok) throw new Error(data.pesan || 'Gagal mengonfirmasi pembayaran.');
+
+                        this.completedTransaction = data.data;
+                        this.showTablePayModal = false;
+                        this.showTableOrdersModal = false;
+                        this.showSuccessModal = true;
+                        await this.fetchTableOrders();
+                    } catch (err) {
+                        this.tablePayError = err.message;
+                    } finally {
+                        this.processing = false;
+                    }
+                },
+
+                async cancelTableOrder(order) {
+                    if (!confirm(`Batalkan pesanan ${order.nomor_invoice} (Meja ${order.nomor_meja})? Stok produk akan dikembalikan.`)) {
+                        return;
+                    }
+                    this.processing = true;
+                    try {
+                        const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+                        const res = await fetch(`/pos/pesanan-meja/${order.id}/batal`, {
+                            method: 'POST',
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': token
+                            }
+                        });
+                        const data = await res.json();
+                        if (!res.ok) throw new Error(data.pesan || 'Gagal membatalkan pesanan.');
+
+                        if (Array.isArray(data.restored_items)) {
+                            data.restored_items.forEach(item => {
+                                const prod = this.products.find(p => p.id === item.id);
+                                if (prod) prod.stok = item.stok;
+                            });
+                        }
+
+                        await this.fetchTableOrders();
+                    } catch (err) {
+                        alert(err.message);
+                    } finally {
+                        this.processing = false;
+                    }
                 },
 
                 get filteredProducts() {

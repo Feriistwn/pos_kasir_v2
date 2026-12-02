@@ -146,7 +146,9 @@
                                 <tr class="hover:bg-stone-50">
                                     <td class="py-3">
                                         <div class="font-medium text-stone-800 font-mono text-xs">{{ $trx->nomor_invoice }}</div>
-                                        <div class="text-[11px] text-stone-400">{{ $trx->created_at->format('H:i') }} • {{ $trx->user->name ?? 'Kasir' }}</div>
+                                        <div class="text-[11px] text-stone-400">
+                                            {{ $trx->created_at->format('H:i') }} • {{ $trx->user->name ?? ($trx->sumber_order === 'qr_meja' ? 'Meja ' . ($trx->nomor_meja ?? '-') : 'Kasir') }}
+                                        </div>
                                     </td>
                                     <td class="py-3">
                                         <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold uppercase {{ $trx->metode_pembayaran === 'qris' ? 'bg-indigo-100 text-indigo-700' : 'bg-stone-100 text-stone-700' }}">

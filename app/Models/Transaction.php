@@ -18,12 +18,18 @@ class Transaction extends Model
     {
         return [
             'total_harga' => 'integer',
+            'paid_at' => 'datetime',
         ];
     }
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function table(): BelongsTo
+    {
+        return $this->belongsTo(CafeTable::class, 'table_id');
     }
 
     public function details(): HasMany

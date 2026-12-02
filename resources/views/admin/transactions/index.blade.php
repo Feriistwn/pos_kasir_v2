@@ -145,14 +145,29 @@
                 @forelse ($transactions as $trx)
                     <tr class="hover:bg-stone-50/70 transition">
                         <td class="px-6 py-4 font-mono font-bold text-amber-700 text-xs">
-                            {{ $trx->nomor_invoice }}
+                            <div>{{ $trx->nomor_invoice }}</div>
+                            <div class="mt-1 flex flex-wrap items-center gap-1 font-sans">
+                                @if ($trx->sumber_order === 'qr_meja')
+                                    <span class="px-1.5 py-0.5 rounded-md bg-stone-900 text-white text-[10px] font-bold">
+                                        Meja {{ $trx->nomor_meja ?? '-' }}
+                                    </span>
+                                @endif
+                                @if ($trx->status !== 'selesai')
+                                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase {{ $trx->status === 'dibatalkan' ? 'bg-rose-100 text-rose-700' : ($trx->status === 'diproses' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-800') }}">
+                                        {{ str_replace('_', ' ', $trx->status) }}
+                                    </span>
+                                @endif
+                            </div>
                         </td>
                         <td class="px-6 py-4 text-xs text-stone-600">
                             <div>{{ $trx->created_at->format('d/m/Y') }}</div>
                             <div class="text-[11px] text-stone-400">{{ $trx->created_at->format('H:i') }} WIB</div>
                         </td>
                         <td class="px-6 py-4 text-xs text-stone-800 font-medium">
-                            {{ $trx->user->name ?? 'Kasir' }}
+                            <div>{{ $trx->user->name ?? 'Self-Order (QR)' }}</div>
+                            @if ($trx->nama_pelanggan)
+                                <div class="text-[11px] text-stone-400">Pemesan: {{ $trx->nama_pelanggan }}</div>
+                            @endif
                         </td>
                         <td class="px-6 py-4">
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold uppercase {{ $trx->metode_pembayaran === 'qris' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200' }}">

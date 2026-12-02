@@ -32,8 +32,8 @@
                 <h2 class="text-2xl font-black text-amber-700 font-mono">{{ $transaction->nomor_invoice }}</h2>
             </div>
             <div class="sm:text-right">
-                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase {{ $transaction->status === 'selesai' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200' }}">
-                    Status: {{ $transaction->status }}
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase {{ $transaction->status === 'selesai' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : ($transaction->status === 'dibatalkan' ? 'bg-rose-50 text-rose-700 border border-rose-200' : ($transaction->status === 'diproses' ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-amber-50 text-amber-700 border border-amber-200')) }}">
+                    Status: {{ str_replace('_', ' ', $transaction->status) }}
                 </span>
             </div>
         </div>
@@ -45,7 +45,7 @@
             </div>
             <div>
                 <p class="text-stone-400 uppercase font-semibold">Petugas Kasir</p>
-                <p class="font-bold text-stone-800 mt-1">{{ $transaction->user->name ?? 'Kasir' }}</p>
+                <p class="font-bold text-stone-800 mt-1">{{ $transaction->user->name ?? 'Self-Order (QR)' }}</p>
             </div>
             <div>
                 <p class="text-stone-400 uppercase font-semibold">Metode Pembayaran</p>
@@ -55,6 +55,22 @@
                 <p class="text-stone-400 uppercase font-semibold">Total Item</p>
                 <p class="font-bold text-stone-800 mt-1">{{ $transaction->details->sum('kuantitas') }} porsi</p>
             </div>
+            @if ($transaction->sumber_order === 'qr_meja')
+                <div>
+                    <p class="text-stone-400 uppercase font-semibold">Sumber Order</p>
+                    <p class="font-bold text-stone-800 mt-1">QR Meja {{ $transaction->nomor_meja ?? '-' }}</p>
+                </div>
+                <div>
+                    <p class="text-stone-400 uppercase font-semibold">Nama Pemesan</p>
+                    <p class="font-bold text-stone-800 mt-1">{{ $transaction->nama_pelanggan ?? '-' }}</p>
+                </div>
+                @if ($transaction->catatan)
+                    <div class="col-span-2">
+                        <p class="text-stone-400 uppercase font-semibold">Catatan</p>
+                        <p class="font-medium text-stone-700 mt-1">{{ $transaction->catatan }}</p>
+                    </div>
+                @endif
+            @endif
         </div>
 
         <!-- Tabel Item -->

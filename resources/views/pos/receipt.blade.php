@@ -91,8 +91,17 @@
         <div style="font-size: 11px; line-height: 1.5;">
             <div>No. Invoice : {{ $transaction->nomor_invoice }}</div>
             <div>Waktu       : {{ $transaction->created_at->format('d/m/Y H:i') }}</div>
-            <div>Kasir       : {{ $transaction->user->name ?? 'Kasir' }}</div>
+            @if ($transaction->nomor_meja)
+                <div>Meja        : Meja {{ $transaction->nomor_meja }}</div>
+            @endif
+            @if ($transaction->nama_pelanggan)
+                <div>Pemesan     : {{ $transaction->nama_pelanggan }}</div>
+            @endif
+            <div>Kasir       : {{ $transaction->user->name ?? 'Self-Order (QR)' }}</div>
             <div>Metode      : {{ strtoupper($transaction->metode_pembayaran) }}</div>
+            @if ($transaction->catatan)
+                <div>Catatan     : {{ $transaction->catatan }}</div>
+            @endif
         </div>
 
         <div class="divider"></div>
